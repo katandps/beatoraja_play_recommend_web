@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#24364b"/>
+  <defs>
+    <clipPath id="rows">
+      <rect x="64" y="32" width="384" height="128" rx="12"/>
+      <rect x="64" y="192" width="384" height="128" rx="12"/>
+      <rect x="64" y="352" width="384" height="128" rx="12"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rows)">
+    <path d="M64 32h256v128H64z" fill="#88ffff"/>
+    <path d="M320 32h128v128H320z" fill="#ffe088"/>
+    <path d="M64 192h128v128H64z" fill="#ffe088"/>
+    <path d="M192 192h160v128H192z" fill="#ff6666"/>
+    <path d="M352 192h96v128h-96z" fill="#88ff88"/>
+    <path d="M64 352h128v128H64z" fill="#88ff88"/>
+    <path d="M192 352h128v128H192z" fill="#ffb0ff"/>
+    <path d="M320 352h128v128H320z" fill="#b06464"/>
+  </g>
+</svg>
