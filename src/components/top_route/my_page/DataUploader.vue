@@ -10,13 +10,17 @@ const score_log_db = ref()
 const song_data_db = ref()
 const is_play_data_uploaded = ref()
 const song_data_message = ref()
+const play_data_loading = ref(false)
+const song_data_loading = ref(false)
+const play_data_uploading = ref(false)
+const song_data_uploading = ref(false)
 
 // --- computed ---
 const ready_upload_play_data = computed(() =>
-  !(!score_db.value || !score_log_db.value)
+  !play_data_loading.value && !play_data_uploading.value && !!score_db.value && !!score_log_db.value
 )
 const ready_upload_song_data = computed(() => {
-  return !!song_data_db.value
+  return !song_data_loading.value && !song_data_uploading.value && !!song_data_db.value
 })
 const user_id = computed(() => {
   if (!loginStore.userInfo) {
@@ -26,81 +30,83 @@ const user_id = computed(() => {
 })
 
 // --- methods ---
-const onPlayDataUploaded = (event: Event) => {
-  const input = event.target as HTMLInputElement
-  const files = input.files
-  if (files && files.length > 0) {
-    console.log(files)
-    for (const file of files) {
-      if (file.name === "score.db") {
-        const reader = new FileReader();
-        reader.onload = (e: ProgressEvent<FileReader>) => {
-          const arrayBuffer = e.target?.result
-          if (arrayBuffer instanceof ArrayBuffer) {
-            score_db.value = arrayBuffer
-          }
-        };
-        reader.onerror = (e: ProgressEvent<FileReader>) => {
-          console.error('error with read file', e);
-        };
-        reader.readAsArrayBuffer(file);
-      }
-      if (file.name === "scorelog.db") {
-        const reader = new FileReader();
-        reader.onload = (e: ProgressEvent<FileReader>) => {
-          const arrayBuffer = e.target?.result
-          if (arrayBuffer instanceof ArrayBuffer) {
-            score_log_db.value = arrayBuffer
-          }
-        };
-        reader.onerror = (e: ProgressEvent<FileReader>) => {
-          console.error('error with read file', e);
-        };
-        reader.readAsArrayBuffer(file);
-      }
+const readFile = (file: File): Promise<ArrayBuffer | null> =>
+  new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = (e: ProgressEvent<FileReader>) => {
+      const result = e.target?.result
+      resolve(result instanceof ArrayBuffer ? result : null)
     }
-    is_play_data_uploaded.value = false
+    reader.onerror = (e: ProgressEvent<FileReader>) => {
+      console.error('error with read file', e)
+      resolve(null)
+    }
+    reader.readAsArrayBuffer(file)
+  })
+
+const onPlayDataUploaded = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const files = input.files ? Array.from(input.files) : []
+  if (files.length === 0) return
+  score_db.value = null
+  score_log_db.value = null
+  is_play_data_uploaded.value = false
+  play_data_loading.value = true
+  try {
+    const score = files.find((f) => f.name === "score.db")
+    const scoreLog = files.find((f) => f.name === "scorelog.db")
+    const [scoreBuf, logBuf] = await Promise.all([
+      score ? readFile(score) : null,
+      scoreLog ? readFile(scoreLog) : null,
+    ])
+    score_db.value = scoreBuf
+    score_log_db.value = logBuf
+  } finally {
+    play_data_loading.value = false
   }
 }
-const onSongDataUploaded = (event: Event) => {
+const onSongDataUploaded = async (event: Event) => {
   const input = event.target as HTMLInputElement
-  const files = input.files
-  if (files && files.length > 0) {
-    for (const file of files) {
-      if (file.name === "songdata.db") {
-        const reader = new FileReader();
-        reader.onload = (e: ProgressEvent<FileReader>) => {
-          const arrayBuffer = e.target?.result
-          if (arrayBuffer instanceof ArrayBuffer) {
-            song_data_db.value = arrayBuffer
-            song_data_message.value = ""
-          }
-        };
-        reader.onerror = (e: ProgressEvent<FileReader>) => {
-          console.error('error with read file', e);
-        };
-        reader.readAsArrayBuffer(file);
-      }
-    }
+  const files = input.files ? Array.from(input.files) : []
+  if (files.length === 0) return
+  song_data_db.value = null
+  song_data_message.value = ""
+  song_data_loading.value = true
+  try {
+    const song = files.find((f) => f.name === "songdata.db")
+    song_data_db.value = song ? await readFile(song) : null
+  } finally {
+    song_data_loading.value = false
   }
 }
 const uploadPlayData = async () => {
-  await Api.upload_play_data(
-    loginStore.accessToken,
-    score_db.value,
-    score_log_db.value
-  )
-  score_db.value = null
-  score_log_db.value = null
-  is_play_data_uploaded.value = true
+  play_data_uploading.value = true
+  try {
+    await Api.upload_play_data(
+      loginStore.accessToken,
+      score_db.value,
+      score_log_db.value
+    )
+    score_db.value = null
+    score_log_db.value = null
+    is_play_data_uploaded.value = true
+  } finally {
+    play_data_uploading.value = false
+  }
 }
 const uploadSongData = async () => {
-  await Api.upload_song_data(
-    loginStore.accessToken,
-    song_data_db.value
-  )
-  song_data_db.value = null
-  song_data_message.value = "OK"
+  song_data_message.value = ""
+  song_data_uploading.value = true
+  try {
+    await Api.upload_song_data(
+      loginStore.accessToken,
+      song_data_db.value
+    )
+    song_data_db.value = null
+    song_data_message.value = "OK"
+  } finally {
+    song_data_uploading.value = false
+  }
 }
 
 </script>
@@ -125,10 +131,11 @@ const uploadSongData = async () => {
         </div>
         <button type="submit" class="btn" :class="ready_upload_play_data ? 'btn-info' : 'btn-outline-info'"
           :disabled="!ready_upload_play_data" @click="uploadPlayData">
-          Submit
+          <span v-if="play_data_uploading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          {{ play_data_uploading ? "送信中..." : "送信" }}
         </button>
         <router-link v-if="is_play_data_uploaded" class="btn" :to="{
-          path: '/view/',
+          path: '/stats',
           query: Object.assign({}, $route.query, { user_id: user_id })
         }">
           結果を見る
@@ -149,7 +156,8 @@ const uploadSongData = async () => {
         </div>
         <button type="submit" class="btn" :class="ready_upload_song_data ? 'btn-info' : 'btn-outline-info'"
           :disabled="!ready_upload_song_data" @click="uploadSongData">
-          Submit
+          <span v-if="song_data_uploading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          {{ song_data_uploading ? "送信中..." : "送信" }}
         </button>
         <div class="btn">{{ song_data_message }}</div>
       </form>
