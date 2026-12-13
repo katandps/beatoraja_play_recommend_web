@@ -131,8 +131,8 @@ const uploadSongData = async () => {
         </div>
         <button type="submit" class="btn" :class="ready_upload_play_data ? 'btn-info' : 'btn-outline-info'"
           :disabled="!ready_upload_play_data" @click="uploadPlayData">
-          <span v-if="play_data_uploading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-          {{ play_data_uploading ? "送信中..." : "送信" }}
+          <span v-if="play_data_loading || play_data_uploading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          {{ play_data_loading ? "読み込み中" : play_data_uploading ? "送信中..." : "送信" }}
         </button>
         <router-link v-if="is_play_data_uploaded" class="btn" :to="{
           path: '/stats',
@@ -156,8 +156,8 @@ const uploadSongData = async () => {
         </div>
         <button type="submit" class="btn" :class="ready_upload_song_data ? 'btn-info' : 'btn-outline-info'"
           :disabled="!ready_upload_song_data" @click="uploadSongData">
-          <span v-if="song_data_uploading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-          {{ song_data_uploading ? "送信中..." : "送信" }}
+          <span v-if="song_data_loading || song_data_uploading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          {{ song_data_loading ? "読み込み中" : song_data_uploading ? "送信中..." : "送信" }}
         </button>
         <div class="btn">{{ song_data_message }}</div>
       </form>
