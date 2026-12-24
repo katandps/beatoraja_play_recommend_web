@@ -48,19 +48,19 @@ const onPlayDataUploaded = async (event: Event) => {
   const input = event.target as HTMLInputElement
   const files = input.files ? Array.from(input.files) : []
   if (files.length === 0) return
-  score_db.value = null
-  score_log_db.value = null
+  const score = files.find((f) => f.name === "score.db")
+  const scoreLog = files.find((f) => f.name === "scorelog.db")
+  if (score) score_db.value = null
+  if (scoreLog) score_log_db.value = null
   is_play_data_uploaded.value = false
   play_data_loading.value = true
   try {
-    const score = files.find((f) => f.name === "score.db")
-    const scoreLog = files.find((f) => f.name === "scorelog.db")
     const [scoreBuf, logBuf] = await Promise.all([
       score ? readFile(score) : null,
       scoreLog ? readFile(scoreLog) : null,
     ])
-    score_db.value = scoreBuf
-    score_log_db.value = logBuf
+    if (score) score_db.value = scoreBuf
+    if (scoreLog) score_log_db.value = logBuf
   } finally {
     play_data_loading.value = false
   }
