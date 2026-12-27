@@ -84,7 +84,7 @@ const columns = computed(() => {
     result.columns.play = false
     return result
 })
-const levelList = computed(() => tables.value.level_list())
+const levelList = computed(() => [...tables.value.level_list(), '未登録'])
 const currentYear = computed(() => currentDate.value.getFullYear())
 const currentMonth = computed(() => currentDate.value.getMonth())
 const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
@@ -120,7 +120,7 @@ const calendarDays = computed(() => {
 })
 const filteredScores = computed(() => {
     if (!songs.value || !scores.value) return []
-    return songs.value.generate_song_detail_list(tables.value, scores.value)
+    return songs.value.generate_song_detail_list_with_unlisted(tables.value, scores.value)
 })
 const sortedSongList = computed(() => filteredScores.value
     .slice()
@@ -142,7 +142,9 @@ const selectDay = (dateString: string, uploads: UploadStat[]) => {
 const selectUpload = async (upload: UploadStat, updateUrl = true) => {
     selectedUpload.value = upload
     if (updateUrl) updateQuery(new Date(selectedDate.value || upload.upload_at), upload.upload_id)
-    scores.value = await Api.fetch_upload_score(upload.upload_id, sessionStore.accessToken)
+    const uploadScore = await Api.fetch_upload_score(upload.upload_id, sessionStore.accessToken)
+    scores.value = uploadScore?.score || undefined
+    songs.value?.merge(uploadScore?.songs || new Songs([]))
 }
 watch(() => [props.date, props.uploadId, props.uploads.uploads], restoreSelection, { immediate: true })
 

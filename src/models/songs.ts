@@ -53,6 +53,23 @@ export default class Songs {
         return ret
     }
 
+    generate_song_detail_list_with_unlisted(tables: Tables, scores: Scores): SongDetail[] {
+        const ret = this.generate_song_detail_list(tables, scores)
+        const detailByHash = new Set(ret.map((detail) => detail.md5))
+
+        for (const [hash, score] of Object.entries(scores.scores)) {
+            if (detailByHash.has(hash)) {
+                continue
+            }
+            const detail = new SongDetail()
+            detail.set_level("未登録")
+            detail.init_score(score)
+            detail.init_song(this.get_song(hash), hash)
+            ret.push(detail)
+        }
+        return ret
+    }
+
     generate_song_detail_list_with_filter(tables: Tables, scores: Scores, filter: SongFilter, checked_tables: ActivatedTables, exists_rival_score: boolean, rival_score: Scores): SongDetail[] {
         const ret = []
         const detailByHash: { [key: string]: SongDetail } = {}
@@ -111,5 +128,13 @@ export default class Songs {
             }
         }
         return ret
+    }
+
+    merge(songs: Songs) {
+        for (const song of Object.entries(songs.songs)) {
+            if (!this.songs[song[0]]) {
+                this.songs[song[0]] = song[1]
+            }
+        }
     }
 }

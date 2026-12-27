@@ -7,6 +7,7 @@ import { UserInfo } from "@/store/session"
 import { AccountD } from "./types/generated/account"
 import { RankingD } from "./types/generated/ranking"
 import UploadStats from "./models/uploadStats"
+import UploadScores from "./models/upload_scores"
 
 export default class Api {
     host: string = process.env.VUE_APP_HOST
@@ -102,14 +103,14 @@ export default class Api {
         const init = { headers }
         try {
             /**
-             * @type {({user_id: number, user_name: string, score: {}, error: string})}
+             * @type {({user_id: number, user_name: string, score: {}, songs: {}, error: string})}
              */
             const json = await fetch(url, init).then(obj.handler).catch(obj.error)
             if (json.error) {
                 log.debug(json)
                 return null
             }
-            return new Scores(json.score, json.user_name, json.user_id)
+            return new UploadScores(new Scores(json.score, json.user_name, json.user_id), new Songs(json.songs))
         } catch (e) {
             log.error(e)
             return null
