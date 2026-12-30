@@ -4,16 +4,16 @@
   "type": "object",
   "properties": {
     "score": {
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/$defs/ScoreDetail"
+      "$ref": "#/$defs/DetailScore"
+    },
+    "songs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SongResponse"
       }
     },
     "stats": {
       "$ref": "#/$defs/PlayerStatDiff"
-    },
-    "upload_at": {
-      "type": "string"
     },
     "upload_id": {
       "type": "integer",
@@ -29,11 +29,11 @@
   },
   "required": [
     "upload_id",
-    "upload_at",
     "user_id",
     "user_name",
     "stats",
-    "score"
+    "score",
+    "songs"
   ],
   "$defs": {
     "ClearTypeSnap": {
@@ -56,6 +56,12 @@
         "updated_at",
         "before"
       ]
+    },
+    "DetailScore": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ScoreDetail"
+      }
     },
     "Judge": {
       "type": "object",
@@ -222,11 +228,15 @@
         },
         "updated_at": {
           "type": "string"
+        },
+        "updated_at_before_period": {
+          "type": "string"
         }
       },
       "required": [
         "max_combo",
         "updated_at",
+        "updated_at_before_period",
         "play_count"
       ]
     },
@@ -249,6 +259,39 @@
         "current",
         "updated_at",
         "before"
+      ]
+    },
+    "SongResponse": {
+      "type": "object",
+      "properties": {
+        "artist": {
+          "type": "string"
+        },
+        "include_features": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "md5": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "md5",
+        "sha256",
+        "title",
+        "artist",
+        "notes",
+        "include_features"
       ]
     }
   }

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CustomTableHeaderResponse",
+  "type": "object",
+  "properties": {
+    "data_url": {
+      "type": "string"
+    },
+    "level_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "name": {
+      "type": "string"
+    },
+    "symbol": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "data_url",
+    "symbol",
+    "level_order"
+  ]
+}

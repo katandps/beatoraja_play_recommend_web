@@ -123,11 +123,15 @@
         },
         "updated_at": {
           "type": "string"
+        },
+        "updated_at_before_period": {
+          "type": "string"
         }
       },
       "required": [
         "max_combo",
         "updated_at",
+        "updated_at_before_period",
         "play_count"
       ]
     },

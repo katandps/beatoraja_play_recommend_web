@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScoreResponse",
+  "type": "object",
+  "properties": {
+    "clear": {
+      "type": "string"
+    },
+    "clear_count": {
+      "type": "integer",
+      "format": "int32"
+    },
+    "judge": {
+      "$ref": "#/$defs/Judge"
+    },
+    "log": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Snapshot"
+      }
+    },
+    "max_combo": {
+      "type": "integer",
+      "format": "int32"
+    },
+    "min_bp": {
+      "type": "integer",
+      "format": "int32"
+    },
+    "play_count": {
+      "type": "integer",
+      "format": "int32"
+    },
+    "score": {
+      "type": "integer",
+      "format": "int32"
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "clear",
+    "updated_at",
+    "judge",
+    "score",
+    "max_combo",
+    "play_count",
+    "clear_count",
+    "min_bp",
+    "log"
+  ],
+  "$defs": {
+    "Judge": {
+      "type": "object",
+      "properties": {
+        "early_bad": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_good": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_great": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_miss": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_pgreat": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_poor": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_bad": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_good": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_great": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_miss": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_pgreat": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_poor": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "required": [
+        "early_pgreat",
+        "late_pgreat",
+        "early_great",
+        "late_great",
+        "early_good",
+        "late_good",
+        "early_bad",
+        "late_bad",
+        "early_poor",
+        "late_poor",
+        "early_miss",
+        "late_miss"
+      ]
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "clear_type": {
+          "type": "string"
+        },
+        "max_combo": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "min_bp": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "score": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "upload_id": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "required": [
+        "clear_type",
+        "score",
+        "max_combo",
+        "min_bp",
+        "updated_at",
+        "upload_id"
+      ]
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Array_of_ScoreUploadResponse",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/ScoreUploadResponse"
+  },
+  "$defs": {
+    "Judge": {
+      "type": "object",
+      "properties": {
+        "early_bad": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_good": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_great": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_miss": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_pgreat": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "early_poor": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_bad": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_good": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_great": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_miss": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_pgreat": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "late_poor": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "required": [
+        "early_pgreat",
+        "late_pgreat",
+        "early_great",
+        "late_great",
+        "early_good",
+        "late_good",
+        "early_bad",
+        "late_bad",
+        "early_poor",
+        "late_poor",
+        "early_miss",
+        "late_miss"
+      ]
+    },
+    "PlayerStat": {
+      "type": "object",
+      "properties": {
+        "clear_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "date": {
+          "type": "string"
+        },
+        "play_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "play_time": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "total_judge": {
+          "$ref": "#/$defs/Judge"
+        }
+      },
+      "required": [
+        "play_count",
+        "clear_count",
+        "play_time",
+        "date",
+        "total_judge"
+      ]
+    },
+    "PlayerStatDiff": {
+      "type": "object",
+      "properties": {
+        "after_date": {
+          "type": "string"
+        },
+        "before_date": {
+          "type": "string"
+        },
+        "clear_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "play_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "play_time": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "total_judge": {
+          "$ref": "#/$defs/Judge"
+        }
+      },
+      "required": [
+        "before_date",
+        "after_date",
+        "play_count",
+        "clear_count",
+        "play_time",
+        "total_judge"
+      ]
+    },
+    "ScoreUploadResponse": {
+      "type": "object",
+      "properties": {
+        "song_count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "stats": {
+          "$ref": "#/$defs/PlayerStatDiff"
+        },
+        "total_stats": {
+          "$ref": "#/$defs/PlayerStat"
+        },
+        "upload_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "upload_id": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "required": [
+        "upload_id",
+        "upload_at",
+        "song_count",
+        "stats",
+        "total_stats"
+      ]
+    }
+  }
+}
