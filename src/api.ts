@@ -6,6 +6,16 @@ import PlayStats from "./models/playStats"
 import { UserInfo } from "@/store/session"
 import { AccountD } from "./types/generated/account"
 import { RankingD } from "./types/generated/ranking"
+import type { CustomTableBodyD } from "./types/generated/custom_table_body"
+import type { CustomTableHeaderD } from "./types/generated/custom_table_header"
+import type { DetailD } from "./types/generated/detail"
+import type { ScoreD } from "./types/generated/score"
+import type { ScoreUploadInfoD } from "./types/generated/score_upload_info"
+import type { SongsD } from "./types/generated/songs"
+import type { StatsD } from "./types/generated/stats"
+import type { TablesD } from "./types/generated/tables"
+import type { UploadsD } from "./types/generated/uploads"
+import type { UsersD } from "./types/generated/users"
 import UploadStats from "./models/uploadStats"
 import UploadScores from "./models/upload_scores"
 
@@ -38,7 +48,7 @@ export default class Api {
      * @param {string} token
      * @returns {[]| {error:*}}>}
      */
-    static async get_user_list(token: string | null) {
+    static async get_user_list(token: string | null): Promise<UsersD[]> {
         const obj = new Api()
         const url = obj.host + "/users"
         const headers: any = { 'session-token': token }
@@ -51,7 +61,7 @@ export default class Api {
         return obj.host + "/recommend_table/" + user_id + "/" + selected_id + "/table.html"
     }
 
-    static async get_table_header(user_id: number, selected_id: number) {
+    static async get_table_header(user_id: number, selected_id: number): Promise<CustomTableHeaderD> {
         const obj = new Api()
         const url = obj.host + "/recommend_table/" + user_id + "/" + selected_id + "/header.json"
         const headers: any = { 'access-control-request-headers': 'session-token,content-type' }
@@ -59,7 +69,7 @@ export default class Api {
         return await fetch(url, init).then(obj.handler).catch(obj.error)
     }
 
-    static async get_table(user_id: number, selected_id: number) {
+    static async get_table(user_id: number, selected_id: number): Promise<CustomTableBodyD[]> {
         const obj = new Api()
         const url = obj.host + "/recommend_table/" + user_id + "/" + selected_id + "/score.json"
         const headers: any = { 'access-control-request-headers': 'session-token,content-type' }
@@ -75,7 +85,7 @@ export default class Api {
      * @param {string} token
      * @returns {Promise<null|{user_id: number, user_name: string, score: {}}>}
      */
-    static async fetch_score(since: Date, until: Date, user_id: number, token: string | null) {
+    static async fetch_score(since: Date, until: Date, user_id: number, token: string | null): Promise<Scores | null> {
         const obj = new Api()
         const url = obj.host + "/detail/?since=" + since.toISOString() + "&until=" + until.toISOString() + "&user_id=" + user_id
         const headers: any = { 'session-token': token }
@@ -84,7 +94,7 @@ export default class Api {
             /**
              * @type {({user_id: number, user_name: string, score: {}, error: string})}
              */
-            const json = await fetch(url, init).then(obj.handler).catch(obj.error)
+            const json: DetailD = await fetch(url, init).then(obj.handler).catch(obj.error)
             if (json.error) {
                 log.debug(json)
                 return null
@@ -96,7 +106,7 @@ export default class Api {
         }
     }
 
-    static async fetch_upload_score(upload_id: number, token: string | null) {
+    static async fetch_upload_score(upload_id: number, token: string | null): Promise<UploadScores | null> {
         const obj = new Api()
         const url = obj.host + "/upload/"+ upload_id
         const headers: any = { 'session-token': token }
@@ -105,7 +115,7 @@ export default class Api {
             /**
              * @type {({user_id: number, user_name: string, score: {}, songs: {}, error: string})}
              */
-            const json = await fetch(url, init).then(obj.handler).catch(obj.error)
+            const json: ScoreUploadInfoD = await fetch(url, init).then(obj.handler).catch(obj.error)
             if (json.error) {
                 log.debug(json)
                 return null
@@ -117,7 +127,7 @@ export default class Api {
         }
     }
 
-    static async fetch_score_log(user_id: number, hash: string, token: string | null) {
+    static async fetch_score_log(user_id: number, hash: string, token: string | null): Promise<ScoreD> {
         const obj = new Api()
         const url = obj.host + "/score/?user_id=" + user_id + "&sha256=" + hash
         const headers: any = { 'session-token': token }
@@ -125,7 +135,7 @@ export default class Api {
         return await fetch(url, init).then(obj.handler).catch(obj.error)
     }
 
-    static async fetch_my_score(hash: string, token: string | null) {
+    static async fetch_my_score(hash: string, token: string | null): Promise<ScoreD> {
         const obj = new Api()
         const url = obj.host + "/score/my?sha256=" + hash
         const headers: any = { 'session-token': token }
@@ -151,24 +161,26 @@ export default class Api {
      * @param {string} token
      * @returns {Promise<Songs>}
      */
-    static async fetch_songs(token: string | null) {
+    static async fetch_songs(token: string | null): Promise<Songs> {
         const obj = new Api()
         const uri = obj.host + "/songs"
         const headers: any = { 'session-token': token }
         const init = { headers }
-        return new Songs(await fetch(uri, init).then(obj.handler).catch(obj.error))
+        const songs: SongsD[] = await fetch(uri, init).then(obj.handler).catch(obj.error)
+        return new Songs(songs)
     }
 
     /**
      * @param {string} token
      * @returns {Promise<Tables>}
      */
-    static async fetch_tables(token: string | null) {
+    static async fetch_tables(token: string | null): Promise<Tables> {
         const obj = new Api()
         const uri = obj.host + "/tables"
         const headers: any = { 'session-token': token }
         const init = { headers }
-        return new Tables(await fetch(uri, init).then(obj.handler).catch(obj.error))
+        const tables: TablesD[] = await fetch(uri, init).then(obj.handler).catch(obj.error)
+        return new Tables(tables)
     }
 
     /**
@@ -176,20 +188,22 @@ export default class Api {
      * @param {number} user_id
      * @returns {Promise<Object>}
      */
-    static async fetch_play_stats(token: string | null) {
+    static async fetch_play_stats(token: string | null): Promise<PlayStats> {
         const obj = new Api()
         const uri = obj.host + "/stats/my"
         const headers: any = { 'session-token': token }
         const init = { headers }
-        return new PlayStats(await fetch(uri, init).then(obj.handler).catch(obj.error))
+        const stats: StatsD = await fetch(uri, init).then(obj.handler).catch(obj.error)
+        return new PlayStats(stats)
     }
 
-    static async fetch_upload_list(token: string | null) {
+    static async fetch_upload_list(token: string | null): Promise<UploadStats> {
         const obj = new Api()
         const uri = obj.host + "/uploads/my"
         const headers: any = { 'session-token': token }
         const init = { headers }
-        return new UploadStats(await fetch(uri, init).then(obj.handler).catch(obj.error))
+        const uploads: UploadsD[] = await fetch(uri, init).then(obj.handler).catch(obj.error)
+        return new UploadStats(uploads)
     }
 
     static async logout(token: string | null) {

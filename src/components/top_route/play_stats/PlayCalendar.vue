@@ -5,7 +5,7 @@ import Api from '@/api';
 import { useLoginStore } from "@/store/session"
 import SongModal, { ISongModal } from "@/components/top_route/score_viewer/modal/SongModal.vue"
 import Columns from '@/models/columns';
-import SongDetail, { Log } from '@/models/song_detail';
+import SongDetail from '@/models/song_detail';
 import Tables from '@/models/difficultyTable';
 import RowSong from "../score_viewer/cell/RowSong.vue"
 import RowHeader from "../score_viewer/cell/RowHeader.vue"
@@ -239,7 +239,7 @@ const goToCurrentMonth = () => {
 // --- method ---
 const show_song_modal = async (song: SongDetail) => {
     let score = await Api.fetch_my_score(song.sha256, sessionStore.accessToken)
-    song_modal.value?.showModal(song, selectedDay.value, score.log as Log[])
+    song_modal.value?.showModal(song, selectedDay.value, score.log)
 }
 
 // 画像ダウンロード機能

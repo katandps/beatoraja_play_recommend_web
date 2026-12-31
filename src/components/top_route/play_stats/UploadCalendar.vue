@@ -8,7 +8,7 @@ import { DateFormatter } from '@/models/date_formatter'
 import Columns from '@/models/columns'
 import Tables from '@/models/difficultyTable'
 import Songs from '@/models/songs'
-import SongDetail, { Log } from '@/models/song_detail'
+import SongDetail from '@/models/song_detail'
 import SongModal, { ISongModal } from '@/components/top_route/score_viewer/modal/SongModal.vue'
 import RowSong from '../score_viewer/cell/RowSong.vue'
 import RowHeader from '../score_viewer/cell/RowHeader.vue'
@@ -164,7 +164,7 @@ const goToCurrentMonth = () => {
 }
 const showSongModal = async (song: SongDetail) => {
     const score = await Api.fetch_my_score(song.sha256, sessionStore.accessToken)
-    songModal.value?.showModal(song, selectedDate.value || '', score.log as Log[])
+    songModal.value?.showModal(song, selectedDate.value || '', score.log)
 }
 const downloadAsImage = async () => {
     const element = document.getElementById('upload-stats-download-area')

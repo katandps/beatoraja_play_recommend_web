@@ -9,7 +9,7 @@ import RowHeader from "./cell/RowHeader.vue"
 import RowColGroup from "./cell/RowColGroup.vue"
 import { computed } from "@vue/reactivity"
 import SongFilter from "@/models/songFilter"
-import SongDetail, { Log } from "@/models/song_detail"
+import SongDetail from "@/models/song_detail"
 import Api from "@/api"
 import { useLoginStore } from "@/store/session"
 
@@ -38,7 +38,7 @@ const show_recommend_modal = () => recommend_modal.value?.showModal()
 const show_column_modal = () => column_modal.value?.showModal()
 const show_song_modal = async (song: SongDetail) => {
   let score = await Api.fetch_score_log(props.user_id, song.sha256, accessToken.value)
-  song_modal.value?.showModal(song, props.date, score.log as Log[])
+  song_modal.value?.showModal(song, props.date, score.log)
 }
 </script>
 

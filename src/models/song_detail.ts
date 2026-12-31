@@ -465,7 +465,7 @@ export const score_format = (total_notes: number, score: number): string => {
 }
 
 export interface Log {
-  clear_type: number
+  clear_type: string
   max_combo: number
   min_bp: number
   score: number

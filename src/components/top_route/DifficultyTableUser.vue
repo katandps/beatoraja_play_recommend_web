@@ -19,7 +19,7 @@ import DifficultyTableUserDistributions from "@/components/top_route/difficulty_
 import DifficultyTableUserPickup from "@/components/top_route/difficulty_table_user/DifficultyTableUserPickup.vue"
 import DifficultyTableUserSongList from "@/components/top_route/difficulty_table_user/DifficultyTableUserSongList.vue"
 import SongModal, { ISongModal } from "@/components/top_route/score_viewer/modal/SongModal.vue"
-import SongDetail, { Log } from "@/models/song_detail"
+import SongDetail from "@/models/song_detail"
 import SongListModal, { ISongListModal } from "./score_viewer/modal/SongListModal.vue"
 
 const store = useLoginStore()
@@ -188,7 +188,7 @@ watch([searchText, levelFilter, selectedTableId], () => {
 })
 const show_song_modal = async (song: SongDetail) => {
   let score = await Api.fetch_score_log(userId.value, song.sha256, accessToken.value)
-  song_modal.value?.showModal(song, new Date().toISOString().split('T')[0], score.log as Log[])
+  song_modal.value?.showModal(song, new Date().toISOString().split('T')[0], score.log)
 }
 const show_song_list_modal = async (title: string, songs: SongDetail[]) => {
   song_list_modal.value?.showModal(title, songs)
